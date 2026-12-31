@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    height: 100%;
+    height: -webkit-fill-available;
+    background: black;
+    /* Prevent zoom on input focus (iOS) */
+    touch-action: manipulation;
+  }
+
+  body {
+    height: 100%;
+    height: -webkit-fill-available;
+    background: black;
+    overflow: hidden;
+    overscroll-behavior: none;
+    /* iOS safe areas */
+    padding-env: safe-area-inset-top;
+  }
+
+  #root {
+    height: 100%;
+    height: 100dvh;
+    background: black;
+  }
+
+  /* Smooth scrolling inside scroll containers */
+  .overflow-y-auto, .overflow-y-scroll {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  /* Better font rendering */
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Font mono: use system mono stack */
+  .font-mono {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono",
+      "Source Code Pro", Menlo, Consolas, monospace;
+  }
+}
+
+@layer utilities {
+  /* Safe area padding helpers */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 1rem); }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  
+  /* Glassmorphism helpers */
+  .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); }
+  .glass-dark { background: rgba(0,0,0,0.6); backdrop-filter: blur(12px); }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Hide scrollbar but keep scroll */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* ------------------------------------------------------------------
+   "Flashing Memories" landing
+
+   Six continuous arcs of memory cards, fused into one ring-like group.
+   Each arc scrolls sideways forever and bends upward from the center, so
+   the group reads as the rim of a circle of vision.
+
+   No background is drawn behind the cards. The page color shows through
+   the gaps. Motion is only CSS transforms (GPU compositing):
+   no filter: blur and no backdrop-filter. Speed haze is a static mask.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .ar-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* No per-pixel filters on this layer. */
+    will-change: transform;
+  }
+
+  .ar-arc {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    pointer-events: none;
+    /* No transition: the rAF loop writes the value every frame. */
+    will-change: transform;
+  }
+
+  .ar-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--ar-gap, 12px);
+    flex: 0 0 auto;
+    will-change: transform;
+  }
+
+  .ar-card {
+    position: relative;
+    /* Width comes from the JS; height follows the image's own ratio. */
+    flex: 0 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    /* No background is painted under the group: the page shows through the
+       gaps between cards. The color of each card is its photo's color. */
+    box-shadow: 0 0 0 1px rgba(255, 244, 226, 0.14);
+    /* Static feathered left/right ends: the "speed haze", no blur. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  }
+
+  /* The photo sits at its natural ratio. Nothing forces one size on it. */
+  .ar-card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Keep the photo's own pixels; no stretching. */
+    object-fit: contain;
+    background: #17110f;
+  }
+
+  /* A thin bright frame around the photo, like an old film edge. */
+  .ar-card-frame {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255, 244, 226, 0.42);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Placeholder before any photo is loaded: neutral, not a pretend color. */
+  .ar-card-empty {
+    width: 150px;
+    height: 110px;
+    background: rgba(255, 244, 226, 0.05);
+    border: 1px solid rgba(255, 244, 226, 0.14);
+  }
+
+  /* One full-window vignette: transparent in the middle, fades to the page
+     color at the edges. This is the only fade in the scene. */
+  .ar-vignette {
+    background: radial-gradient(
+      ellipse 80% 74% at 50% 46%,
+      rgba(0, 0, 0, 0) 46%, var(--ar-page, #241a1c) 100%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .ar-vignette {
+      background: radial-gradient(
+        ellipse 74% 70% at 50% 46%,
+        rgba(0, 0, 0, 0) 50%, var(--ar-page, #241a1c) 100%
+      );
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-arc, .ar-strip { will-change: auto; }
+}
